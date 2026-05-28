@@ -13,6 +13,7 @@ import { adminRoleOptions, loadAdminRole, saveAdminRole } from "@/api/admin/admi
 import {
   coverOptions,
   type AdminRole,
+  type SkillType,
   type SkillSubmissionDraftPayload,
   type SkillSubmissionMeta,
   type SubmissionAdminRole,
@@ -49,7 +50,7 @@ const form = reactive({
   categoryId: "",
   categoryIds: [] as string[],
   tags: [] as string[],
-  skillType: "prompt" as const,
+  skillType: "prompt" as SkillType,
   recommendedModels: [] as string[],
   coverImage: coverOptions[0],
   useCases: [] as string[],

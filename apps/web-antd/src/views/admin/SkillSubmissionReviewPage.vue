@@ -245,10 +245,6 @@ function markAsPriority(item: SkillSubmissionListItem) {
   message.info(`优先处理标记待接入，当前提交：${item.title}`);
 }
 
-function submitterInitial(name?: string) {
-  return (name || "U").slice(0, 1).toUpperCase();
-}
-
 function resetFilters() {
   filters.q = "";
   filters.status = undefined;

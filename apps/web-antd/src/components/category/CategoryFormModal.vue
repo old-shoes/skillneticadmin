@@ -5,9 +5,11 @@ import type {
   TutorialDifficulty,
 } from "@/types";
 
-import type { Color } from "ant-design-vue/es/color-picker";
+type ColorLike = {
+  toHexString(): string;
+};
 
-function updateColor(value: string | Color) {
+function updateColor(value: ColorLike | string) {
   if (typeof value === "string") {
     return value;
   }

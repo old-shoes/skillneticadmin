@@ -342,6 +342,77 @@ export type TutorialTagListItem = TutorialTag & {
   updatedAt: string;
 };
 
+export type SkillCategory = {
+  id: string;
+  name: string;
+  slug: string;
+  nameEn?: string | null;
+  parentId?: string | null;
+  parentName?: string | null;
+  level: number;
+  icon: string;
+  color: string;
+  description: string;
+  skillCount: number;
+  isEnabled: boolean;
+  isHot: boolean;
+  sortOrder: number;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type SkillCategoryPayload = {
+  name: string;
+  slug: string;
+  nameEn?: string | null;
+  parentId?: string | null;
+  icon: string;
+  color: string;
+  description: string;
+  sortOrder: number;
+  isHot: boolean;
+  isEnabled: boolean;
+};
+
+export type SkillCategoryQuery = {
+  q?: string;
+  status?: "enabled" | "disabled";
+  page?: number;
+  pageSize?: number;
+};
+
+export type SkillCategoryListResponse = {
+  list: SkillCategory[];
+  pagination: {
+    page: number;
+    pageSize: number;
+    total: number;
+    totalPages: number;
+  };
+};
+
+export type SkillCategoryStats = {
+  totalCategories: number;
+  enabledCategories: number;
+  disabledCategories: number;
+  rootCategories: number;
+  childCategories: number;
+};
+
+export type SkillTagType = "scene" | "type";
+
+export type SkillTagListItem = {
+  id: string;
+  name: string;
+  slug: string;
+  type: SkillTagType;
+  skillCount: number;
+  isEnabled: boolean;
+  sortOrder: number;
+  createdAt: string;
+  updatedAt: string;
+};
+
 export type TutorialListItem = {
   id: string;
   title: string;
@@ -743,6 +814,11 @@ export const categoryStatusOptions = [
   { label: "启用", value: "enabled" },
   { label: "禁用", value: "disabled" },
 ] as const;
+
+export const skillTagTypeOptions: Array<{ label: string; value: SkillTagType }> = [
+  { label: "场景", value: "scene" },
+  { label: "类型", value: "type" },
+];
 
 export const statusOptions: Array<{ label: string; value: TutorialStatus }> = [
   { label: "草稿", value: "draft" },

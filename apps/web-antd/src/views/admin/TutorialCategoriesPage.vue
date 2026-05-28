@@ -242,7 +242,13 @@ function moveSortItem(index: number, direction: -1 | 1) {
     return;
   }
   const next = [...sortPreview.value];
-  [next[index], next[nextIndex]] = [next[nextIndex], next[index]];
+  const current = next[index];
+  const target = next[nextIndex];
+  if (!current || !target) {
+    return;
+  }
+  next[index] = target;
+  next[nextIndex] = current;
   sortItems.value = next.map((item, order) => ({ ...item, sortOrder: order + 1 }));
 }
 
@@ -269,6 +275,10 @@ function onSortDrop(index: number) {
   }
   const next = [...sortPreview.value];
   const [moved] = next.splice(draggingIndex.value, 1);
+  if (!moved) {
+    resetDragState();
+    return;
+  }
   next.splice(index, 0, moved);
   sortItems.value = next.map((item, order) => ({ ...item, sortOrder: order + 1 }));
   draggingIndex.value = null;

@@ -4,7 +4,7 @@ import { useRoute, useRouter } from "vue-router";
 import { message } from "ant-design-vue";
 import { MdEditor } from "md-editor-v3";
 import { createAdminTutorial, getAdminTutorialDetail, getTutorialCategories, getTutorialTags, publishAdminTutorial, updateAdminTutorial } from "@/api";
-import { coverOptions, difficultyOptions, statusOptions, type PromptBlock, type TutorialCategory, type TutorialPayload, type TutorialTagListItem } from "@/types";
+import { coverOptions, difficultyOptions, statusOptions, type TutorialCategory, type TutorialPayload, type TutorialTagListItem } from "@/types";
 
 const route = useRoute();
 const router = useRouter();
@@ -72,7 +72,13 @@ function movePromptBlock(index: number, direction: -1 | 1) {
   if (nextIndex < 0 || nextIndex >= form.promptBlocks.length) {
     return;
   }
-  [form.promptBlocks[index], form.promptBlocks[nextIndex]] = [form.promptBlocks[nextIndex], form.promptBlocks[index]];
+  const current = form.promptBlocks[index];
+  const target = form.promptBlocks[nextIndex];
+  if (!current || !target) {
+    return;
+  }
+  form.promptBlocks[index] = target;
+  form.promptBlocks[nextIndex] = current;
 }
 
 function generateSlug() {
@@ -316,7 +322,7 @@ onMounted(async () => {
                   <h3>你将学到</h3>
                   <a-button type="link" @click="addLine('learningPoints')">新增</a-button>
                 </div>
-                <div v-for="(item, index) in form.learningPoints" :key="`lp-${index}`" class="inline-list-row">
+                <div v-for="(_, index) in form.learningPoints" :key="`lp-${index}`" class="inline-list-row">
                   <a-input v-model:value="form.learningPoints[index]" />
                   <a-button danger @click="removeLine('learningPoints', index)">删除</a-button>
                 </div>
@@ -326,7 +332,7 @@ onMounted(async () => {
                   <h3>适合人群</h3>
                   <a-button type="link" @click="addLine('suitableFor')">新增</a-button>
                 </div>
-                <div v-for="(item, index) in form.suitableFor" :key="`sf-${index}`" class="inline-list-row">
+                <div v-for="(_, index) in form.suitableFor" :key="`sf-${index}`" class="inline-list-row">
                   <a-input v-model:value="form.suitableFor[index]" />
                   <a-button danger @click="removeLine('suitableFor', index)">删除</a-button>
                 </div>

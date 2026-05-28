@@ -33,6 +33,12 @@ import type {
   SkillSubmissionMeta,
   SkillSubmissionQuery,
   SkillSubmissionSubmitPayload,
+  SkillCategory,
+  SkillCategoryListResponse,
+  SkillCategoryPayload,
+  SkillCategoryQuery,
+  SkillCategoryStats,
+  SkillTagListItem,
   SubmissionAdminRole,
   TutorialCategory,
   TutorialCategoryListResponse,
@@ -438,6 +444,105 @@ export function updateTutorialTag(id: string, payload: Omit<TutorialTagListItem,
 
 export function deleteTutorialTag(id: string): Promise<{ ok: boolean }> {
   return request<{ ok: boolean }>(`/api/admin/v1/tutorial-tags/${id}`, { method: "DELETE" });
+}
+
+export function getSkillCategories(role?: CategoryAdminRole): Promise<SkillCategory[]> {
+  return request<SkillCategoryListResponse>("/api/admin/v1/skill-categories?page=1&pageSize=100", {
+    headers: categoryRoleHeaders(role),
+  }).then((data) => data.list);
+}
+
+export function getSkillCategoryList(query: SkillCategoryQuery, role?: CategoryAdminRole): Promise<SkillCategoryListResponse> {
+  const qs = toQueryString(query);
+  return request<SkillCategoryListResponse>(`/api/admin/v1/skill-categories${qs ? `?${qs}` : ""}`, {
+    headers: categoryRoleHeaders(role),
+  });
+}
+
+export function getSkillCategoryStats(role?: CategoryAdminRole): Promise<SkillCategoryStats> {
+  return request<SkillCategoryStats>("/api/admin/v1/skill-categories/stats", {
+    headers: categoryRoleHeaders(role),
+  });
+}
+
+export function getSkillCategoryDetail(id: string, role?: CategoryAdminRole): Promise<SkillCategory> {
+  return request<SkillCategory>(`/api/admin/v1/skill-categories/${id}`, {
+    headers: categoryRoleHeaders(role),
+  });
+}
+
+export function createSkillCategory(payload: SkillCategoryPayload, role?: CategoryAdminRole): Promise<SkillCategory> {
+  return request<SkillCategory>("/api/admin/v1/skill-categories", {
+    method: "POST",
+    headers: categoryRoleHeaders(role),
+    body: JSON.stringify(payload),
+  });
+}
+
+export function updateSkillCategory(id: string, payload: SkillCategoryPayload, role?: CategoryAdminRole): Promise<SkillCategory> {
+  return request<SkillCategory>(`/api/admin/v1/skill-categories/${id}`, {
+    method: "PATCH",
+    headers: categoryRoleHeaders(role),
+    body: JSON.stringify(payload),
+  });
+}
+
+export function deleteSkillCategory(id: string, role?: CategoryAdminRole): Promise<{ ok: boolean }> {
+  return request<{ ok: boolean }>(`/api/admin/v1/skill-categories/${id}`, {
+    method: "DELETE",
+    headers: categoryRoleHeaders(role),
+  });
+}
+
+export function enableSkillCategory(id: string, role?: CategoryAdminRole): Promise<SkillCategory> {
+  return request<SkillCategory>(`/api/admin/v1/skill-categories/${id}/enable`, {
+    method: "POST",
+    headers: categoryRoleHeaders(role),
+  });
+}
+
+export function disableSkillCategory(id: string, role?: CategoryAdminRole): Promise<SkillCategory> {
+  return request<SkillCategory>(`/api/admin/v1/skill-categories/${id}/disable`, {
+    method: "POST",
+    headers: categoryRoleHeaders(role),
+  });
+}
+
+export function getSkillTags(type?: "scene" | "type", role?: CategoryAdminRole): Promise<SkillTagListItem[]> {
+  const qs = toQueryString({ type });
+  return request<SkillTagListItem[]>(`/api/admin/v1/skill-tags${qs ? `?${qs}` : ""}`, {
+    headers: categoryRoleHeaders(role),
+  });
+}
+
+export function createSkillTag(
+  payload: Omit<SkillTagListItem, "id" | "skillCount" | "createdAt" | "updatedAt">,
+  role?: CategoryAdminRole,
+): Promise<SkillTagListItem> {
+  return request<SkillTagListItem>("/api/admin/v1/skill-tags", {
+    method: "POST",
+    headers: categoryRoleHeaders(role),
+    body: JSON.stringify(payload),
+  });
+}
+
+export function updateSkillTag(
+  id: string,
+  payload: Omit<SkillTagListItem, "id" | "skillCount" | "createdAt" | "updatedAt">,
+  role?: CategoryAdminRole,
+): Promise<SkillTagListItem> {
+  return request<SkillTagListItem>(`/api/admin/v1/skill-tags/${id}`, {
+    method: "PATCH",
+    headers: categoryRoleHeaders(role),
+    body: JSON.stringify(payload),
+  });
+}
+
+export function deleteSkillTag(id: string, role?: CategoryAdminRole): Promise<{ ok: boolean }> {
+  return request<{ ok: boolean }>(`/api/admin/v1/skill-tags/${id}`, {
+    method: "DELETE",
+    headers: categoryRoleHeaders(role),
+  });
 }
 
 export function getLearningPaths(): Promise<LearningPath[]> {

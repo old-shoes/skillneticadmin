@@ -40,6 +40,24 @@ const routes: RouteRecordRaw[] = [
         path: '/admin/skills/upload',
       },
       {
+        component: () => import('#/views/admin/SkillCategoriesPage.vue'),
+        meta: {
+          icon: 'lucide:folders-tree',
+          title: 'Skill 分类',
+        },
+        name: 'AdminSkillCategories',
+        path: '/admin/skill-categories',
+      },
+      {
+        component: () => import('#/views/admin/SkillTagsPage.vue'),
+        meta: {
+          icon: 'lucide:tags',
+          title: 'Skill 标签',
+        },
+        name: 'AdminSkillTags',
+        path: '/admin/skill-tags',
+      },
+      {
         component: () => import('#/views/admin/UserManagementPage.vue'),
         meta: {
           icon: 'lucide:users',
