@@ -2,14 +2,17 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { defineConfig } from '@vben/vite-config';
+import { loadEnv } from 'vite';
 
 const currentDir = path.dirname(fileURLToPath(import.meta.url));
 
-export default defineConfig(async () => {
+export default defineConfig(async ({ mode }) => {
+  const env = loadEnv(mode, currentDir, '');
+
   return {
     application: {},
     vite: {
-      base: "/admin/",
+      base: env.VITE_BASE || '/admin/',
       resolve: {
         alias: {
           '@': path.resolve(currentDir, './src'),
@@ -19,8 +22,7 @@ export default defineConfig(async () => {
         proxy: {
           '/api': {
             changeOrigin: true,
-            rewrite: (path) => path.replace(/^\/api/, '/api-proxy/api'),
-            target: 'https://skillnetic.ai',
+            target: env.VITE_PROXY_TARGET || 'https://skillnetic.ai',
             ws: true,
           },
         },

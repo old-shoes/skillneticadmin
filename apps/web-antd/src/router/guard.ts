@@ -45,6 +45,17 @@ function setupCommonGuard(router: Router) {
  * @param router
  */
 function setupAccessGuard(router: Router) {
+  function normalizeRedirectPath(path?: string) {
+    if (!path) {
+      return '';
+    }
+    const decodedPath = decodeURIComponent(path);
+    if (decodedPath === '/admin' || decodedPath === '/admin/') {
+      return preferences.app.defaultHomePath;
+    }
+    return decodedPath;
+  }
+
   router.beforeEach(async (to, from) => {
     const accessStore = useAccessStore();
     const userStore = useUserStore();
@@ -54,10 +65,10 @@ function setupAccessGuard(router: Router) {
     if (coreRouteNames.includes(to.name as string)) {
       if (to.path === LOGIN_PATH) {
         if (accessStore.accessToken) {
-          return decodeURIComponent(
-            (to.query?.redirect as string) ||
-              userStore.userInfo?.homePath ||
-              preferences.app.defaultHomePath,
+          return (
+            normalizeRedirectPath(to.query?.redirect as string | undefined) ||
+            userStore.userInfo?.homePath ||
+            preferences.app.defaultHomePath
           );
         }
         return true;
@@ -110,7 +121,7 @@ function setupAccessGuard(router: Router) {
       redirectPath = to.fullPath;
     }
     return {
-      ...router.resolve(decodeURIComponent(redirectPath)),
+      ...router.resolve(normalizeRedirectPath(redirectPath) || to.fullPath),
       replace: true,
     };
   });

@@ -20,6 +20,17 @@ export const useAuthStore = defineStore('auth', () => {
 
   const loginLoading = ref(false);
 
+  function normalizeRedirectPath(path?: null | string) {
+    if (!path) {
+      return '';
+    }
+    const decodedPath = decodeURIComponent(path);
+    if (decodedPath === '/admin' || decodedPath === '/admin/') {
+      return preferences.app.defaultHomePath;
+    }
+    return decodedPath;
+  }
+
   /**
    * 异步处理登录操作
    * Asynchronously handle the login process
@@ -53,10 +64,15 @@ export const useAuthStore = defineStore('auth', () => {
         if (accessStore.loginExpired) {
           accessStore.setLoginExpired(false);
         } else {
+          const redirect = normalizeRedirectPath(
+            router.currentRoute.value.query?.redirect as string | undefined,
+          );
           onSuccess
             ? await onSuccess?.()
             : await router.push(
-                userInfo.homePath || preferences.app.defaultHomePath,
+                redirect ||
+                  userInfo.homePath ||
+                  preferences.app.defaultHomePath,
               );
         }
 
