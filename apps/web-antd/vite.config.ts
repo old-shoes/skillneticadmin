@@ -9,6 +9,7 @@ export default defineConfig(async () => {
   return {
     application: {},
     vite: {
+      base: "/admin/",
       resolve: {
         alias: {
           '@': path.resolve(currentDir, './src'),
