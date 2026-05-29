@@ -22,7 +22,12 @@ export namespace AuthApi {
  * 登录
  */
 export async function loginApi(data: AuthApi.LoginParams) {
-  return requestClient.post<AuthApi.LoginResult>('/auth/login', data);
+  const result = await requestClient.post<{ accessToken: string }>('/api/admin/v1/auth/login', data, {
+    withCredentials: true,
+  });
+  return {
+    accessToken: result.accessToken,
+  };
 }
 
 /**
@@ -38,7 +43,7 @@ export async function refreshTokenApi() {
  * 退出登录
  */
 export async function logoutApi() {
-  return baseRequestClient.post('/auth/logout', {
+  return baseRequestClient.post('/api/admin/v1/auth/logout', {
     withCredentials: true,
   });
 }
@@ -47,5 +52,7 @@ export async function logoutApi() {
  * 获取用户权限码
  */
 export async function getAccessCodesApi() {
-  return requestClient.get<string[]>('/auth/codes');
+  return requestClient.get<string[]>('/api/admin/v1/user/codes', {
+    withCredentials: true,
+  });
 }

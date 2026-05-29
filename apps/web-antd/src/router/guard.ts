@@ -6,19 +6,9 @@ import { useAccessStore, useUserStore } from '@vben/stores';
 import { startProgress, stopProgress } from '@vben/utils';
 
 import { accessRoutes, coreRouteNames } from '#/router/routes';
+import { useAuthStore } from '#/store';
 
 import { generateAccess } from './access';
-
-const LOCAL_ADMIN_USER = {
-  avatar: preferences.app.defaultAvatar,
-  desc: 'Vben Admin Local Mode',
-  homePath: preferences.app.defaultHomePath,
-  realName: '管理员',
-  roles: ['super_admin'],
-  token: 'admin-local-token',
-  userId: 'local-admin',
-  username: 'admin',
-};
 
 /**
  * 通用守卫配置
@@ -55,31 +45,52 @@ function setupCommonGuard(router: Router) {
  * @param router
  */
 function setupAccessGuard(router: Router) {
-  router.beforeEach(async (to) => {
+  router.beforeEach(async (to, from) => {
     const accessStore = useAccessStore();
     const userStore = useUserStore();
+    const authStore = useAuthStore();
 
     // 基本路由，这些路由不需要进入权限拦截
     if (coreRouteNames.includes(to.name as string)) {
       if (to.path === LOGIN_PATH) {
-        return preferences.app.defaultHomePath;
+        if (accessStore.accessToken) {
+          return decodeURIComponent(
+            (to.query?.redirect as string) ||
+              userStore.userInfo?.homePath ||
+              preferences.app.defaultHomePath,
+          );
+        }
+        return true;
       }
       return true;
     }
 
-    if (to.meta.ignoreAccess) {
-      return true;
+    if (!accessStore.accessToken) {
+      if (to.meta.ignoreAccess) {
+        return true;
+      }
+      if (to.fullPath !== LOGIN_PATH) {
+        return {
+          path: LOGIN_PATH,
+          query:
+            to.fullPath === preferences.app.defaultHomePath
+              ? {}
+              : { redirect: encodeURIComponent(to.fullPath) },
+          replace: true,
+        };
+      }
+      return to;
     }
 
     if (accessStore.isAccessChecked) {
       return true;
     }
 
-    accessStore.setAccessToken(accessStore.accessToken || LOCAL_ADMIN_USER.token);
-    userStore.setUserInfo(userStore.userInfo || LOCAL_ADMIN_USER);
+    const userInfo = userStore.userInfo || (await authStore.fetchUserInfo());
+    const userRoles = userInfo.roles ?? [];
 
     const { accessibleMenus, accessibleRoutes } = await generateAccess({
-      roles: LOCAL_ADMIN_USER.roles,
+      roles: userRoles,
       router,
       routes: accessRoutes,
     });
@@ -88,8 +99,18 @@ function setupAccessGuard(router: Router) {
     accessStore.setAccessRoutes(accessibleRoutes);
     accessStore.setIsAccessChecked(true);
 
+    let redirectPath: string;
+    if (from.query.redirect) {
+      redirectPath = from.query.redirect as string;
+    } else if (to.fullPath === preferences.app.defaultHomePath) {
+      redirectPath = preferences.app.defaultHomePath;
+    } else if (userInfo.homePath && to.fullPath === userInfo.homePath) {
+      redirectPath = userInfo.homePath;
+    } else {
+      redirectPath = to.fullPath;
+    }
     return {
-      ...router.resolve(to.fullPath),
+      ...router.resolve(decodeURIComponent(redirectPath)),
       replace: true,
     };
   });

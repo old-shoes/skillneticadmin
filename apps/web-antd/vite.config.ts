@@ -18,7 +18,8 @@ export default defineConfig(async () => {
         proxy: {
           '/api': {
             changeOrigin: true,
-            target: 'http://127.0.0.1:8000',
+            rewrite: (path) => path.replace(/^\/api/, '/api-proxy/api'),
+            target: 'https://skillnetic.ai',
             ws: true,
           },
         },
