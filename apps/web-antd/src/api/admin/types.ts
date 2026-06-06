@@ -657,6 +657,132 @@ export type AdminSkillQuery = {
   pageSize?: number;
 };
 
+export type GithubSkillParsed = {
+  title: string;
+  summary: string;
+  description: string;
+  category?: string | null;
+  skill_type?: string | null;
+  difficulty?: "beginner" | "intermediate" | "advanced" | null;
+  tags: string[];
+};
+
+export type GithubSkillParseResult = {
+  repo_full_name: string;
+  github_url: string;
+  clone_url: string;
+  default_branch?: string | null;
+  repo_description?: string | null;
+  stars_count: number;
+  forks_count: number;
+  watchers_count: number;
+  open_issues_count: number;
+  license?: string | null;
+  skill_md_found: boolean;
+  readme_found: boolean;
+  parsed: GithubSkillParsed;
+  warnings: string[];
+};
+
+export type GithubSkillImportListItem = {
+  id: string;
+  repo_full_name: string;
+  github_url: string;
+  import_status: string;
+  parsed_title?: string | null;
+  parsed_summary?: string | null;
+  parsed_category?: string | null;
+  parsed_skill_type?: string | null;
+  parsed_difficulty?: string | null;
+  parsed_tags: string[];
+  parsed_license?: string | null;
+  parsed_original_author?: string | null;
+  duplicate_skill_id?: string | null;
+  error_message?: string | null;
+  created_at?: string | null;
+  updated_at?: string | null;
+  batch_id?: string | null;
+};
+
+export type GithubSkillImportCreatePayload = {
+  github_url: string;
+  title: string;
+  summary: string;
+  category?: string;
+  skill_type?: string;
+  difficulty?: "beginner" | "intermediate" | "advanced";
+  tags?: string[];
+};
+
+export type GithubSkillImportCreateResult = {
+  import_id: string;
+  import_status: string;
+};
+
+export type GithubSkillBatchImportItemPayload = {
+  github_url: string;
+  category?: string;
+  skill_type?: string;
+  difficulty?: "beginner" | "intermediate" | "advanced";
+  tags?: string[];
+  note?: string;
+};
+
+export type GithubSkillBatchImportPayload = {
+  mode: "parse_only" | "create_import" | "submit_review";
+  submit_review?: boolean;
+  auto_publish?: boolean;
+  default_category?: string;
+  default_skill_type?: string;
+  default_difficulty?: "beginner" | "intermediate" | "advanced";
+  items: GithubSkillBatchImportItemPayload[];
+};
+
+export type GithubSkillBatchImportResultItem = {
+  github_url: string;
+  repo_full_name?: string | null;
+  status: string;
+  import_id?: string | null;
+  skill_id?: string | null;
+  error_code?: string | null;
+  message: string;
+};
+
+export type GithubSkillBatchImportResult = {
+  batch_id: string;
+  total: number;
+  success_count: number;
+  failed_count: number;
+  duplicate_count: number;
+  items: GithubSkillBatchImportResultItem[];
+};
+
+export type GithubSkillImportApprovePayload = {
+  publish: boolean;
+  is_featured: boolean;
+};
+
+export type GithubSkillImportApproveResult = {
+  skill_id: string;
+  status: string;
+};
+
+export type GithubSkillBatchDetail = {
+  batch_id: string;
+  mode: string;
+  submit_review: boolean;
+  auto_publish: boolean;
+  default_category?: string | null;
+  default_skill_type?: string | null;
+  default_difficulty?: string | null;
+  total_count: number;
+  success_count: number;
+  failed_count: number;
+  duplicate_count: number;
+  created_at?: string | null;
+  items: GithubSkillImportListItem[];
+};
+
 export type AdminUserListItem = {
   id: string;
   email: string;

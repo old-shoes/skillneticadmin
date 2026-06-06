@@ -15,6 +15,15 @@ import type {
   AdminSkillDetail,
   AdminSkillListItem,
   AdminSkillQuery,
+  GithubSkillImportApprovePayload,
+  GithubSkillImportApproveResult,
+  GithubSkillBatchDetail,
+  GithubSkillBatchImportPayload,
+  GithubSkillBatchImportResult,
+  GithubSkillImportCreatePayload,
+  GithubSkillImportCreateResult,
+  GithubSkillImportListItem,
+  GithubSkillParseResult,
   AdminTodoData,
   AdminTrendSeries,
   AdminUserDetail,
@@ -169,6 +178,72 @@ export function getAdminSkills(query: AdminSkillQuery, role?: AdminRole): Promis
 
 export function getAdminSkillDetail(id: string, role?: AdminRole): Promise<AdminSkillDetail> {
   return request<AdminSkillDetail>(`/api/admin/v1/skills/${id}`, {
+    headers: adminRoleHeaders(role),
+  });
+}
+
+export function parseGithubSkill(github_url: string, role?: AdminRole): Promise<GithubSkillParseResult> {
+  return request<GithubSkillParseResult>("/api/admin/v1/github-skills/parse", {
+    method: "POST",
+    headers: adminRoleHeaders(role),
+    body: JSON.stringify({ github_url }),
+  });
+}
+
+export function createGithubSkillImport(
+  payload: GithubSkillImportCreatePayload,
+  role?: AdminRole,
+): Promise<GithubSkillImportCreateResult> {
+  return request<GithubSkillImportCreateResult>("/api/admin/v1/github-skills/imports", {
+    method: "POST",
+    headers: adminRoleHeaders(role),
+    body: JSON.stringify(payload),
+  });
+}
+
+export function getGithubSkillImports(
+  query: { status?: string; page?: number; pageSize?: number },
+  role?: AdminRole,
+): Promise<AdminPageResponse<GithubSkillImportListItem>> {
+  const qs = toQueryString(query);
+  return request<AdminPageResponse<GithubSkillImportListItem>>(`/api/admin/v1/github-skills/imports${qs ? `?${qs}` : ""}`, {
+    headers: adminRoleHeaders(role),
+  });
+}
+
+export function approveGithubSkillImport(
+  id: string,
+  payload: GithubSkillImportApprovePayload,
+  role?: AdminRole,
+): Promise<GithubSkillImportApproveResult> {
+  return request<GithubSkillImportApproveResult>(`/api/admin/v1/github-skills/imports/${id}/approve`, {
+    method: "POST",
+    headers: adminRoleHeaders(role),
+    body: JSON.stringify(payload),
+  });
+}
+
+export function rejectGithubSkillImport(id: string, reason: string, role?: AdminRole): Promise<null> {
+  return request<null>(`/api/admin/v1/github-skills/imports/${id}/reject`, {
+    method: "POST",
+    headers: adminRoleHeaders(role),
+    body: JSON.stringify({ reason }),
+  });
+}
+
+export function batchImportGithubSkills(
+  payload: GithubSkillBatchImportPayload,
+  role?: AdminRole,
+): Promise<GithubSkillBatchImportResult> {
+  return request<GithubSkillBatchImportResult>("/api/admin/v1/github-skills/batch-import", {
+    method: "POST",
+    headers: adminRoleHeaders(role),
+    body: JSON.stringify(payload),
+  });
+}
+
+export function getGithubSkillBatchDetail(id: string, role?: AdminRole): Promise<GithubSkillBatchDetail> {
+  return request<GithubSkillBatchDetail>(`/api/admin/v1/github-skills/batches/${id}`, {
     headers: adminRoleHeaders(role),
   });
 }

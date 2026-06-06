@@ -58,6 +58,15 @@ const routes: RouteRecordRaw[] = [
         path: '/admin/skill-tags',
       },
       {
+        component: () => import('#/views/admin/GithubSkillImportsPage.vue'),
+        meta: {
+          icon: 'lucide:github',
+          title: 'GitHub 收录',
+        },
+        name: 'AdminGithubSkillImports',
+        path: '/admin/github-skill-imports',
+      },
+      {
         component: () => import('#/views/admin/UserManagementPage.vue'),
         meta: {
           icon: 'lucide:users',
