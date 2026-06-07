@@ -124,6 +124,13 @@ export type SkillSubmissionDetail = {
   slug?: string | null;
   summary: string;
   description: string;
+  submissionType?: "manual" | "github";
+  sourceType?: "official" | "user" | "github" | "user_github";
+  githubUrl?: string | null;
+  repoFullName?: string | null;
+  sourceName?: string | null;
+  originalAuthor?: string | null;
+  license?: string | null;
   categoryId: string;
   categoryIds: string[];
   categoryName?: string | null;

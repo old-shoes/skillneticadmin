@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref, watch } from "vue";
-import { message } from "ant-design-vue";
+import { message, Modal } from "ant-design-vue";
 
-import { getAdminSkillDetail, getAdminSkills } from "@/api";
+import { deleteAdminSkill, getAdminSkillDetail, getAdminSkills } from "@/api";
 import { adminRoleOptions, loadAdminRole, saveAdminRole } from "@/api/admin/admin-role";
 import type { AdminRole, AdminSkillDetail, AdminSkillListItem } from "@/types";
 
@@ -10,6 +10,7 @@ const currentRole = ref<AdminRole>(loadAdminRole());
 const loading = ref(false);
 const detailLoading = ref(false);
 const detailOpen = ref(false);
+const deleting = ref(false);
 const items = ref<AdminSkillListItem[]>([]);
 const selected = ref<AdminSkillDetail | null>(null);
 const selectedId = ref("");
@@ -105,6 +106,36 @@ function closeDetail() {
   detailOpen.value = false;
 }
 
+function confirmDelete(item: { id: string; title: string }) {
+  Modal.confirm({
+    title: "删除 Skill",
+    content: `确认删除「${item.title}」？删除后将从 Skill 库中隐藏。`,
+    okText: "确认删除",
+    okButtonProps: {
+      danger: true,
+      loading: deleting.value,
+    },
+    async onOk() {
+      deleting.value = true;
+      try {
+        await deleteAdminSkill(item.id, currentRole.value);
+        if (selectedId.value === item.id) {
+          selected.value = null;
+          selectedId.value = "";
+          detailOpen.value = false;
+        }
+        message.success("Skill 已删除");
+        await loadItems();
+      } catch (error) {
+        message.error(error instanceof Error ? error.message : "删除 Skill 失败");
+        throw error;
+      } finally {
+        deleting.value = false;
+      }
+    },
+  });
+}
+
 function applyFilters() {
   pagination.page = 1;
   void loadItems();
@@ -193,6 +224,14 @@ onMounted(() => {
             {{ formatDate(record.updated_at) }}
           </template>
         </a-table-column>
+        <a-table-column title="操作" key="actions" :width="120">
+          <template #default="{ record }: { record: AdminSkillListItem }">
+            <div class="table-actions">
+              <a-button type="link" size="small" @click="openDetail(record)">详情</a-button>
+              <a-button type="link" size="small" danger @click="confirmDelete(record)">删除</a-button>
+            </div>
+          </template>
+        </a-table-column>
       </a-table>
 
       <div class="table-footer">
@@ -246,6 +285,9 @@ onMounted(() => {
           <div>
             <div class="detail-label">推荐模型</div>
             <div class="detail-block">{{ selected.recommended_models?.join(" / ") || "-" }}</div>
+          </div>
+          <div class="detail-actions">
+            <a-button danger :loading="deleting" @click="confirmDelete({ id: selected.id, title: selected.title })">删除 Skill</a-button>
           </div>
         </div>
       </a-spin>
@@ -302,6 +344,12 @@ onMounted(() => {
   cursor: pointer;
 }
 
+.table-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
 .detail-stack {
   display: flex;
   flex-direction: column;
@@ -354,6 +402,11 @@ onMounted(() => {
   background: #f8fafc;
   color: #334155;
   white-space: pre-wrap;
+}
+
+.detail-actions {
+  display: flex;
+  justify-content: flex-end;
 }
 
 @media (max-width: 1280px) {

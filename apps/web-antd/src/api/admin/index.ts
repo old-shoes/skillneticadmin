@@ -182,6 +182,13 @@ export function getAdminSkillDetail(id: string, role?: AdminRole): Promise<Admin
   });
 }
 
+export function deleteAdminSkill(id: string, role?: AdminRole): Promise<{ success: boolean }> {
+  return request<{ success: boolean }>(`/api/admin/v1/skills/${id}`, {
+    method: "DELETE",
+    headers: adminRoleHeaders(role),
+  });
+}
+
 export function parseGithubSkill(github_url: string, role?: AdminRole): Promise<GithubSkillParseResult> {
   return request<GithubSkillParseResult>("/api/admin/v1/github-skills/parse", {
     method: "POST",

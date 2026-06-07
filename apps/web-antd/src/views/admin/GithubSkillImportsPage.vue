@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref, watch } from "vue";
-import { message, Modal } from "ant-design-vue";
+import { Drawer as ADrawer, Empty as AEmpty, message, Modal } from "ant-design-vue";
 
 import {
   approveGithubSkillImport,
@@ -428,7 +428,7 @@ onMounted(() => {
       </div>
     </section>
 
-    <a-drawer v-model:open="batchDrawerOpen" title="批次详情" width="760">
+    <ADrawer v-model:open="batchDrawerOpen" title="批次详情" width="760">
       <div v-if="batchDetail" class="batch-detail">
         <div class="result-stats">
           <a-tag color="blue">模式 {{ batchDetail.mode }}</a-tag>
@@ -449,8 +449,8 @@ onMounted(() => {
           <a-table-column title="错误" data-index="error_message" />
         </a-table>
       </div>
-      <a-empty v-else-if="!batchLoading" description="暂无批次详情" />
-    </a-drawer>
+      <AEmpty v-else-if="!batchLoading" description="暂无批次详情" />
+    </ADrawer>
   </div>
 </template>
 
