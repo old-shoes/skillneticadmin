@@ -607,6 +607,10 @@ watch(detail, (value) => {
               <span>提交时间：{{ formatDateTime(previewDetail.submittedAt) }}</span>
               <span>更新时间：{{ formatDateTime(previewDetail.updatedAt) }}</span>
             </div>
+            <div v-if="previewDetail.githubUrl" class="preview-repo-link">
+              <span class="preview-repo-label">GitHub 仓库：</span>
+              <a :href="previewDetail.githubUrl" target="_blank" rel="noreferrer">{{ previewDetail.githubUrl }}</a>
+            </div>
             <div class="preview-badges">
               <span v-for="item in previewDetail.tags || []" :key="item" class="preview-tag">{{ item }}</span>
             </div>
@@ -912,6 +916,21 @@ watch(detail, (value) => {
   flex-wrap: wrap;
   gap: 8px;
   margin-top: 12px;
+}
+
+.preview-repo-link {
+  margin-top: 10px;
+  word-break: break-all;
+  color: #475569;
+}
+
+.preview-repo-link a {
+  color: #1677ff;
+}
+
+.preview-repo-label {
+  font-weight: 700;
+  color: #0f172a;
 }
 
 .preview-tag,
