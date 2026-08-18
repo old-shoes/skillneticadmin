@@ -45,7 +45,7 @@
     "ant-design-vue": "catalog:",
     "dayjs": "catalog:",
     "echarts": "catalog:",
-    "marked": "^15.0.7",
+    "marked": "^18.0.9",
     "md-editor-v3": "^5.8.4",
     "pinia": "catalog:",
     "vue": "catalog:",
